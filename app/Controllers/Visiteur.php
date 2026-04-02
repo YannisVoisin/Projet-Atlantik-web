@@ -1,0 +1,116 @@
+<?php
+namespace App\Controllers;
+use App\Models\ModeleClient;
+
+class Visiteur extends BaseController
+{
+    public function Accueil()
+    {
+        return view('Templates/Header')
+        . view('Visiteur/vue_Accueil')
+        . view('Templates/Footer');
+    }
+
+    public function CreerCompte()
+    { 
+        helper(['form']);
+        $data['TitreDeLaPage'] = 'Créer un Compte';
+ 
+        if (!$this->request->is('post')) {
+            return view('Templates/Header', $data) // Renvoi formulaire de connexion
+            . view('Visiteur/vue_CreerCompteClient')
+            . view('Templates/Footer');
+        }
+ 
+        $reglesValidation = [ // Régles de validation
+            'txtnom' => 'required|alpha_numeric|max_length[60]',
+            'txtprenom' => 'required|alpha_numeric|max_length[60]',
+            'txtadresse' => 'required|string|max_length[128]',
+            'txtcodepostale' => 'required|integer',
+            'txtville' => 'required|string|max_length[80]',
+            'txttelephonefixe' => 'permit_empty|integer|max_length[16]',
+            'txttelephoneportable' => 'permit_empty|integer|max_length[16]',
+            'txtmel' => 'required|valid_email|max_length[80]',
+            'txtmotdepasse' => 'required|string|max_length[80]',
+            
+        ];
+        if (!$this->validate($reglesValidation)) {
+            /* formulaire non validé */
+            $data['TitreDeLaPage'] = "Saisie incorrecte";
+            return view('Templates/Header', $data)
+            . view('Visiteur/vue_CreerCompteClient') // Renvoi formulaire de connexion
+            . view('Templates/Footer');
+        }
+
+        $donneesAInserer = array(
+            'nom' => $this->request->getPost('txtnom'),
+            'prenom' => $this->request->getPost('txtprenom'),
+            'adresse' => $this->request->getPost('txtadresse'),
+            'codepostal' => $this->request->getPost('txtcodepostale'),
+            'ville' => $this->request->getPost('txtville'),
+            'telephonefixe' => $this->request->getPost('txttelephonefixe'),
+            'telephonemobile' => $this->request->getPost('txttelephonemobile'),
+            'mel' => $this->request->getPost('txtmel'),
+            'motdepasse' => $this->request->getPost('txtmotdepasse'),
+        );
+        
+ 
+        $modelClient = new ModeleClient(); // instanciation modèle
+        $donnees['clientAjoute'] = $modelClient->insert($donneesAInserer);
+        return view('Templates/Header')
+            .view('Visiteur/vue_RapportCreerCompteClient', $donnees)
+            .view('Templates/Footer');
+    }
+
+    public function seConnecter()
+    {
+        helper(['form']);
+        $session = session();
+ 
+        $data['TitreDeLaPage'] = 'Se connecter';
+ 
+
+        if (!$this->request->is('post')) {
+            return view('Templates/Header', $data) // Renvoi formulaire de connexion
+            . view('Visiteur/vue_SeConnecter')
+            . view('Templates/Footer');
+        }
+ 
+        $reglesValidation = [ // Régles de validation
+            'txtmel' => 'required',
+            'txtmotdepasse' => 'required',
+        ];
+        if (!$this->validate($reglesValidation)) {
+            /* formulaire non validé */
+            $data['TitreDeLaPage'] = "Saisie incorrecte";
+            return view('Templates/Header', $data)
+            . view('Visiteur/vue_SeConnecter') // Renvoi formulaire de connexion
+            . view('Templates/Footer');
+        }
+        $mel = $this->request->getPost('txtmel');
+        $MdP = $this->request->getPost('txtmotdepasse');
+ 
+        $modeleClient = new ModeleClient(); // instanciation modèle
+        $condition = ['mel'=>$mel,'motdepasse'=>$MdP];
+        $clientRetourne = $modeleClient->where($condition)->first();
+ 
+        if ($clientRetourne != null) {
+            $session->set('PRENOM', $clientRetourne->PRENOM);
+            $session->set('NOM', $clientRetourne->NOM);
+            $data['mel'] = $clientRetourne->PRENOM . ' ' . $clientRetourne->NOM;
+            echo view('Templates/Header', $data);
+            echo view('Visiteur/vue_ConnexionReussie');
+        } else {
+            $data['TitreDeLaPage'] = "Identifiant ou/et Mot de passe inconnu(s)";
+            return view('Templates/Header', $data)
+            . view('Visiteur/vue_SeConnecter')
+            . view('Templates2/Footer');
+        }
+    }
+
+    public function seDeconnecter()
+    {
+        session()->destroy();
+        return redirect()->to('seconnecter');
+    }
+}
