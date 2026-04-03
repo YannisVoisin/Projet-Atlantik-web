@@ -10,3 +10,5 @@ $routes->get('accueil', 'Visiteur::Accueil');
 $routes->match(['get', 'post'], 'creeruncompte', 'Visiteur::CreerCompte/$1');
 $routes->match(['get', 'post'], 'seconnecter', 'Visiteur::seConnecter/$1');
 $routes->match(['get', 'post'], 'sedeconnecter', 'Visiteur::seDeConnecter/$1');
+$routes->get('liaisonparsecteur', 'Visiteur::liaisonParSecteur');
+$routes->get('afficherlestarifs/(:alphanum)', 'Visiteur::afficherLesTarifs/$1');

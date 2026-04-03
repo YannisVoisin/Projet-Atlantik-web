@@ -18,7 +18,7 @@
     <a class="navbar-brand" href="<?php echo site_url('accueil') ?>">Atlantik</a>
     <ul class="navbar-nav me-auto">
      <li class="nav-item">
-        <a class="nav-link" href="#">Link</a>
+        <a class="nav-link" href="<?php echo site_url('liaisonparsecteur') ?>">Les liaisons par secteurs</a>
       </li>
       <li class="nav-item">
         <a class="nav-link" href="#">Link</a>

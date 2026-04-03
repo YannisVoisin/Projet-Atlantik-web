@@ -1,0 +1,1 @@
+<h3><?php echo $TitreDeLaPage ?></h3>

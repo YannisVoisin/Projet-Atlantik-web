@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 use App\Models\ModeleClient;
+use App\Models\ModeleLiaison;
 
 class Visiteur extends BaseController
 {
@@ -104,7 +105,7 @@ class Visiteur extends BaseController
             $data['TitreDeLaPage'] = "Identifiant ou/et Mot de passe inconnu(s)";
             return view('Templates/Header', $data)
             . view('Visiteur/vue_SeConnecter')
-            . view('Templates2/Footer');
+            . view('Templates/Footer');
         }
     }
 
@@ -112,5 +113,26 @@ class Visiteur extends BaseController
     {
         session()->destroy();
         return redirect()->to('seconnecter');
+    }
+
+    public function liaisonParSecteur()
+    {
+        $donnees['TitreDeLaPage'] = 'Les Liaisons par secteurs';
+        $modeleLiaison = new ModeleLiaison();
+        $donnees['lesLiaisons'] = $modeleLiaison->getAllLiaisonsSecteurs();
+        return view('Templates/Header')
+            . view('Visiteur/vue_LiaisonParSecteur', $donnees)
+            . view('Templates/Footer');
+    }
+
+    public function afficherLesTarifs($noliaison)
+    {
+        $modeleLiaison = new ModeleLiaison();
+        $condition = ['noliaison'=>$noliaison];
+        $LiaisonRetourne = $modeleLiaison->where($condition)->getUneLiaison();
+        $donnees['TitreDeLaPage'] = 'Liaison ' . $noliaison . ' : ' . $LiaisonRetourne->nomport_depart . ' - ' . $LiaisonRetourne->nomport_arrivee . '';
+        return view('Templates/Header')
+            . view('Visiteur/vue_AfficherTarifs', $donnees)
+            . view('Templates/Footer');
     }
 }
