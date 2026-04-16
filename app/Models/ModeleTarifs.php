@@ -5,18 +5,19 @@ use CodeIgniter\Model;
 class ModeleTarifs extends Model
 {
     protected $table = 'tarifer ta';
-    protected $primaryKey = 'noliaison';
+    protected $primaryKey = ['noperiode', 'lettrecategorie', 'notype', 'noliaison'];
     protected $useAutoIncrement = false;
     protected $returnType = 'object';
  
-    protected $allowedFields = ['noport_depart', 'nosecteur', 'noport_arrivee', 'distance'];
- 
-    public function getAllLiaisonsSecteurs()
+    protected $allowedFields = ['tarif'];
+
+    public function getTarif()
     {
-        return $this->join('port po1', 'li.noport_depart = po1.noport', 'inner')
-      ->join('port po2', 'li.noport_depart = po2.noport',  'inner')
-      ->join('secteur se', 'li.nosecteur = se.nosecteur',  'inner')
-      ->select('se.nom as nomsecteur, noliaison, distance, po1.nom as nomport_depart, po2.nom as nomport_arrivee')
+      return $this->join('periode pe', 'ta.NOPERIODE = pe.NOPERIODE', 'inner')
+      ->join('type ty', 'ta.LETTRECATEGORIE = ty.LETTRECATEGORIE', 'inner')
+      ->join('categorie ca', 'ty.LETTRECATEGORIE = ca.LETTRECATEGORIE', 'inner')
+      ->where('ta.NOTYPE = ty.NOTYPE')
+      ->select('ca.LETTRECATEGORIE AS "LETTRECATEGORIE_CATEGORIE", ca.LIBELLE AS "LIBELLE_CATEGORIE", ty.LETTRECATEGORIE AS "LETTRECATEGORIE_TYPE", ty.NOTYPE, ty.LIBELLE AS "LIBELLE_TYPE", DATEDEBUT, DATEFIN, TARIF')
       ->get()->getResult();
     }
 }

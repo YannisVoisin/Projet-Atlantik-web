@@ -2,6 +2,7 @@
 namespace App\Controllers;
 use App\Models\ModeleClient;
 use App\Models\ModeleLiaison;
+use App\Models\ModeleTarifs;
 
 class Visiteur extends BaseController
 {
@@ -130,7 +131,12 @@ class Visiteur extends BaseController
         $modeleLiaison = new ModeleLiaison();
         $condition = ['noliaison'=>$noliaison];
         $LiaisonRetourne = $modeleLiaison->where($condition)->getUneLiaison();
+        $LiaisonRetourne = $LiaisonRetourne[0];
+        $modeleTarifs = new ModeleTarifs();
+        $date = '2020-06-07';
+        $condition = ['noliaison'=>$noliaison, 'DATEDEBUT >='=>$date];
         $donnees['TitreDeLaPage'] = 'Liaison ' . $noliaison . ' : ' . $LiaisonRetourne->nomport_depart . ' - ' . $LiaisonRetourne->nomport_arrivee . '';
+        $donnees['Tableau'] = $modeleTarifs->where($condition)->getTarif();
         return view('Templates/Header')
             . view('Visiteur/vue_AfficherTarifs', $donnees)
             . view('Templates/Footer');

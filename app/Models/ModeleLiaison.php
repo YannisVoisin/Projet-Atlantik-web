@@ -22,8 +22,8 @@ class ModeleLiaison extends Model
 
     public function getUneLiaison()
     {
-      return $this->join('port po1', 'li.noport_depart = po1.noport', 'inner')
-      ->join('port po2', 'li.noport_depart = po2.noport',  'inner')
+        return $this->join('port po1', 'li.noport_depart = po1.noport', 'inner')
+      ->join('port po2', 'li.noport_arrivee = po2.noport',  'inner')
       ->select('noliaison, po1.nom as nomport_depart, po2.nom as nomport_arrivee')
       ->get()->getResult();
     }
