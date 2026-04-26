@@ -16,6 +16,6 @@ $premiereligne = '';
     {
         $i += 1;
     }
-    endforeach
-?>
+endforeach;
 echo '<TR><TD rowspan="3">' .$uneLigne->LETTRECATEGORIE_CATEGORIE. ' ' . $uneLigne->LIBELLE_CATEGORIE. '</TD><TD>' .$uneLigne->LETTRECATEGORIE_TYPE. ' ' .$uneLigne->NOTYPE. ' ' .$uneLigne->LIBELLE_TYPE. '</TD><TD>' . $uneLigne->DATEDEBUT . '</TD><TD>' . $uneLigne->DATEFIN . '</TD><TD>' . $uneLigne->TARIF . '</TD></TR>';
+?>

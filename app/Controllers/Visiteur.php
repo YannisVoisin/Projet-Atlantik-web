@@ -3,6 +3,10 @@ namespace App\Controllers;
 use App\Models\ModeleClient;
 use App\Models\ModeleLiaison;
 use App\Models\ModeleTarifs;
+use App\Models\ModeleSecteur;
+use App\Models\ModeleTraversee;
+use App\Models\ModeleContenir;
+use App\Models\ModeleCategorie;
 
 class Visiteur extends BaseController
 {
@@ -141,4 +145,79 @@ class Visiteur extends BaseController
             . view('Visiteur/vue_AfficherTarifs', $donnees)
             . view('Templates/Footer');
     }
+
+    public function afficherHorairesTraversees($suffix = null)
+    {
+        $modelesecteur = new ModeleSecteur();
+        $data['Secteur'] = $modelesecteur->findAll();
+        $data['infos'] = null;
+
+        if(!$suffix)
+        {
+            $data['listeLiaison'] = null;
+            return view('Templates/Header')
+            . view('Visiteur/vue_AfficherHorairesTraversees', $data)
+            . view('Templates/Footer');
+        } else
+        {
+            $modeleLiaison = new ModeleLiaison();
+            $condition = ['se.nom'=>$suffix];
+            $data['listeLiaison'] = $modeleLiaison->where($condition)->getAllLiaisonsSecteurs();
+            helper(['form']);
+            /*return view('Templates/Header')
+            . view('Visiteur/vue_AfficherHorairesTraversees', $data)
+            . view('Templates/Footer');*/
+
+            if (!$this->request->is('post')) {
+            return view('Templates/Header')
+            . view('Visiteur/vue_AfficherHorairesTraversees', $data)
+            . view('Templates/Footer');
+            }
+    
+            $reglesValidation = [ // Régles de validation
+                'liaison' => 'required',
+                'date' => 'required|valid_date',
+            ];
+            if (!$this->validate($reglesValidation)) {
+                /* formulaire non validé */
+                $data['infos'] = "Tous les champs n'ont pas été remplies.";
+                return view('Templates/Header')
+                . view('Visiteur/vue_AfficherHorairesTraversees', $data)
+                . view('Templates/Footer');
+            }
+            $noliaison = $this->request->getPost('liaison');
+            $date = $this->request->getPost('date');
+
+            $modeleContenir = new ModeleContenir();
+            $modeleCategorie = new ModeleCategorie();
+            $modeleTraversee = new ModeleTraversee();
+            $CategorieRetourne = $modeleCategorie->findAll();
+            $condition = ['noliaison'=>$noliaison,'date(dateheuredepart)'=>$date];
+            $traverseeRetourne = $modeleTraversee->where($condition)->getLesTraverseesBateaux();
+    
+            if ($traverseeRetourne != null && $CategorieRetourne != null) {
+                $data['infos'] = $modeleLiaison->where(['noliaison'=>$noliaison])->getUneLiaison()->nomport_depart . ' - ' . $modeleLiaison->where(['noliaison'=>$noliaison])->getUneLiaison()->nomport_arrivee;
+                $data['date'] = $date;
+                $data['Traversee'] = $traverseeRetourne;
+                $data['Categorie'] = $CategorieRetourne;
+                foreach($traverseeRetourne as $uneLigneT)
+                {
+                    foreach($CategorieRetourne as $uneLigneC)
+                    {
+                        $condition = ['t.notraversee'=>$uneLigneT->notraversee,'lettrecategorie'=>$uneLigneC->LETTRECATEGORIE];
+                        $uneLigneT->quantite[$uneLigneC->LETTRECATEGORIE] = $modeleContenir->where($condition)->getCapaciteMaximale()[0]->capacitemax - $modeleTraversee->where($condition)->getQuantiteEnregistree()[0]->reservations;
+                    }
+                }
+                return view('Templates/Header')
+                . view('Visiteur/vue_AfficherHorairesTraversees', $data)
+                . view('Templates/Footer');
+            } else {
+                $data['infos'] = "Pas de traversées pour cette date.";
+                return view('Templates/Header')
+                . view('Visiteur/vue_AfficherHorairesTraversees', $data)
+                . view('Templates/Footer');
+            }
+        }
+    }
+    
 }
