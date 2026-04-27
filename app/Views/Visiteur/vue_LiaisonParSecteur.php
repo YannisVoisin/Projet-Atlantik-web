@@ -22,3 +22,4 @@
     $secteur_courant = $uneLigne->nomsecteur;
     endforeach
 ?>
+</table>

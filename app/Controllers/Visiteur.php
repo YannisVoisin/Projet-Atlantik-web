@@ -135,15 +135,30 @@ class Visiteur extends BaseController
         $modeleLiaison = new ModeleLiaison();
         $condition = ['noliaison'=>$noliaison];
         $LiaisonRetourne = $modeleLiaison->where($condition)->getUneLiaison();
-        $LiaisonRetourne = $LiaisonRetourne[0];
         $modeleTarifs = new ModeleTarifs();
-        $date = '2020-06-07';
-        $condition = ['noliaison'=>$noliaison, 'DATEDEBUT >='=>$date];
-        $donnees['TitreDeLaPage'] = 'Liaison ' . $noliaison . ' : ' . $LiaisonRetourne->nomport_depart . ' - ' . $LiaisonRetourne->nomport_arrivee . '';
-        $donnees['Tableau'] = $modeleTarifs->where($condition)->getTarif();
-        return view('Templates/Header')
-            . view('Visiteur/vue_AfficherTarifs', $donnees)
-            . view('Templates/Footer');
+        $tarifRetourne = $modeleTarifs->where($condition)->getTarif();
+        if($tarifRetourne != null)
+        {
+            $date = '2020-06-07';
+            $condition = ['noliaison'=>$noliaison, 'DATEDEBUT >='=>$date];
+            $donnees['TitreDeLaPage'] = 'Liaison ' . $noliaison . ' : ' . $LiaisonRetourne->nomport_depart . ' - ' . $LiaisonRetourne->nomport_arrivee . '';
+            $donnees['Tarifs'] =  $tarifRetourne;
+            $condition = ['DATEDEBUT >='=>$date];
+            $donnees['Dates'] = $modeleTarifs->where($condition)->getDate();
+            $donnees['Categorie'] = $modeleTarifs->getCategorie();
+            $donnees['Type'] = $modeleTarifs->getType();
+
+            return view('Templates/Header')
+                . view('Visiteur/vue_AfficherTarifs', $donnees)
+                . view('Templates/Footer');
+        }else
+        {
+            $donnees['TitreDeLaPage'] = "Il n'y a pas de tarif pour cette liaison.";
+            return view('Templates/Header')
+                . view('Visiteur/vue_AfficherTarifs', $donnees)
+                . view('Templates/Footer');
+        }
+        
     }
 
     public function afficherHorairesTraversees($suffix = null)
@@ -164,9 +179,6 @@ class Visiteur extends BaseController
             $condition = ['se.nom'=>$suffix];
             $data['listeLiaison'] = $modeleLiaison->where($condition)->getAllLiaisonsSecteurs();
             helper(['form']);
-            /*return view('Templates/Header')
-            . view('Visiteur/vue_AfficherHorairesTraversees', $data)
-            . view('Templates/Footer');*/
 
             if (!$this->request->is('post')) {
             return view('Templates/Header')
