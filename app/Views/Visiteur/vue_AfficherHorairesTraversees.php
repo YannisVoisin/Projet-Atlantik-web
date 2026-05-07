@@ -4,7 +4,7 @@
     <?php
     foreach($Secteur as $uneLigne)
     {
-        echo '<li class="nav-item"><a href="http://localhost:8080/visualiserhorairestraversees/'. $uneLigne->NOM .'">'. $uneLigne->NOM .'</a></li>';
+        echo '<li class="nav-link"><a class="text-decoration-none text-secondary" href="http://localhost:8080/visualiserhorairestraversees/'. $uneLigne->NOM .'">'. $uneLigne->NOM .'</a></li>';
     }
     ?>
 </ul>
@@ -59,10 +59,10 @@ else
         echo '</tr>';
         foreach($Traversee as $uneLigneT)
         {
-            echo '<TR><TD>' . $uneLigneT->notraversee . '</TD><TD>'. $uneLigneT->heures . ':' . $uneLigneT->minutes . '</TD><TD>' . $uneLigneT->bateau . '';
+            echo '<TR><TD><a href="' . site_url('reservertraversee/'.$infos. '/' .$uneLigneT->notraversee) . '">' . $uneLigneT->notraversee . '</a></TD><TD>'. $uneLigneT->heures . ':' . $uneLigneT->minutes . '</TD><TD>' . $uneLigneT->bateau . '';
             foreach($Categorie as $uneLigneC)
             {
-                echo '</TD><TD>' . $uneLigneT->quantite[$uneLigneC->LETTRECATEGORIE] . '';
+                echo '</TD><TD>' . $Places["" .$uneLigneT->notraversee. "" .$uneLigneC->LETTRECATEGORIE] . '';
             }
             echo '</TD></TR>';
         }

@@ -101,8 +101,12 @@ class Visiteur extends BaseController
         $clientRetourne = $modeleClient->where($condition)->first();
  
         if ($clientRetourne != null) {
+            $session->set('NUMERO', $clientRetourne->NOCLIENT);
             $session->set('PRENOM', $clientRetourne->PRENOM);
             $session->set('NOM', $clientRetourne->NOM);
+            $session->set('ADRESSE', $clientRetourne->ADRESSE);
+            $session->set('CODEPOSTAL', $clientRetourne->CODEPOSTAL);
+            $session->set('VILLE', $clientRetourne->VILLE);
             $data['mel'] = $clientRetourne->PRENOM . ' ' . $clientRetourne->NOM;
             echo view('Templates/Header', $data);
             echo view('Visiteur/vue_ConnexionReussie');
@@ -134,7 +138,7 @@ class Visiteur extends BaseController
     {
         $modeleLiaison = new ModeleLiaison();
         $condition = ['noliaison'=>$noliaison];
-        $LiaisonRetourne = $modeleLiaison->where($condition)->getUneLiaison();
+        $LiaisonRetourne = $modeleLiaison->where($condition)->getAllLiaisonsSecteurs()[0];
         $modeleTarifs = new ModeleTarifs();
         $tarifRetourne = $modeleTarifs->where($condition)->getTarif();
         if($tarifRetourne != null)
@@ -208,16 +212,17 @@ class Visiteur extends BaseController
             $traverseeRetourne = $modeleTraversee->where($condition)->getLesTraverseesBateaux();
     
             if ($traverseeRetourne != null && $CategorieRetourne != null) {
-                $data['infos'] = $modeleLiaison->where(['noliaison'=>$noliaison])->getUneLiaison()->nomport_depart . ' - ' . $modeleLiaison->where(['noliaison'=>$noliaison])->getUneLiaison()->nomport_arrivee;
+                $data['infos'] = $modeleLiaison->where(['noliaison'=>$noliaison])->getAllLiaisonsSecteurs()[0]->nomport_depart . ' - ' . $modeleLiaison->where(['noliaison'=>$noliaison])->getAllLiaisonsSecteurs()[0]->nomport_arrivee;
                 $data['date'] = $date;
                 $data['Traversee'] = $traverseeRetourne;
                 $data['Categorie'] = $CategorieRetourne;
+                $data["Places"] = [];
                 foreach($traverseeRetourne as $uneLigneT)
                 {
                     foreach($CategorieRetourne as $uneLigneC)
                     {
                         $condition = ['t.notraversee'=>$uneLigneT->notraversee,'lettrecategorie'=>$uneLigneC->LETTRECATEGORIE];
-                        $uneLigneT->quantite[$uneLigneC->LETTRECATEGORIE] = $modeleContenir->where($condition)->getCapaciteMaximale()[0]->capacitemax - $modeleTraversee->where($condition)->getQuantiteEnregistree()[0]->reservations;
+                        $data["Places"]["" .$uneLigneT->notraversee. "" .$uneLigneC->LETTRECATEGORIE] = $modeleContenir->where($condition)->getCapaciteMaximale()[0]->capacitemax - $modeleTraversee->where($condition)->getQuantiteEnregistree()[0]->reservations;
                     }
                 }
                 return view('Templates/Header')
@@ -231,5 +236,4 @@ class Visiteur extends BaseController
             }
         }
     }
-    
 }
