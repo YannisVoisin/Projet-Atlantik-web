@@ -7,6 +7,8 @@ use App\Models\ModeleSecteur;
 use App\Models\ModeleTraversee;
 use App\Models\ModeleContenir;
 use App\Models\ModeleCategorie;
+use App\Models\ModeleReservation;
+use App\Models\ModeleEnregistrer;
 
 class Client extends BaseController
 {
@@ -50,18 +52,16 @@ class Client extends BaseController
         }
 
         $auMoinsUnChampRemplie = false;
-
+        $data['montanttotal'] = 0;
         foreach($data['TraverseeTarifs'] as $uneLigne)
         {
-            if($this->request->getPost('txt' . $uneLigne->lettrecategorie . $uneLigne->notype) == null)
+            if($this->request->getPost('txt' . $uneLigne->lettrecategorie . $uneLigne->notype) != null)
             {
-                $data['donneesAInserer'][$uneLigne->lettrecategorie . $uneLigne->notype] = 0;
-            }else
-            {
-                $data['donneesAInserer'][$uneLigne->lettrecategorie . $uneLigne->notype] = $this->request->getPost('txt' . $uneLigne->lettrecategorie . $uneLigne->notype);
-                $auMoinsUnChampRemplie = true;    
+                $auMoinsUnChampRemplie = true;
+                $data['montanttotal'] += $uneLigne->tarif;
             }
         }
+        
         if(!$auMoinsUnChampRemplie)
         {
             $data['infos'] = "Aucune infos n'a été remplies";
@@ -76,10 +76,47 @@ class Client extends BaseController
                 . view('Templates/Footer');
         } else
         {
+            $donneesAInserer2 = array(
+                'notraversee' => $notraversee,
+                'noclient' => $session->get('NUMERO'),
+                'DATEHEURE' => date("Y-m-d H:i:s"),
+                'montanttotal' => $data['montanttotal'],
+                'paye' => 1,
+                'modereglement' => 'Carte Bancaire',
+            );
+            $modeleReservation = new ModeleReservation();
+            $data['noreservation'] = $modeleReservation->insert($donneesAInserer2);
+            $modeleEnregistrer = new ModeleEnregistrer();
+
+            //$niveau = 0;
+            $data['donneesAInserer'] = array();
+            $tab = array();
+
+            foreach($data['TraverseeTarifs'] as $uneLigne)
+            {
+                if($this->request->getPost('txt' . $uneLigne->lettrecategorie . $uneLigne->notype) != null)
+                {
+                    $tab = array(
+                        'noreservation' => $data['noreservation'],
+                        'lettrecategorie' => $uneLigne->lettrecategorie,
+                        'notype' => $uneLigne->notype,
+                        'quantitereservee' => $this->request->getPost('txt' . $uneLigne->lettrecategorie . $uneLigne->notype),
+                        'quantiteembarquee' => 0,
+                        );
+                    $auMoinsUnChampRemplie = true;
+                    $data['donneesAInserer'][$uneLigne->lettrecategorie . $uneLigne->notype] = $this->request->getPost('txt' . $uneLigne->lettrecategorie . $uneLigne->notype);
+                    $data['insertion'] = $modeleEnregistrer->insert($tab);
+                    //$niveau += 1;
+                } else{
+                    $data['donneesAInserer'][$uneLigne->lettrecategorie . $uneLigne->notype] = null;
+                }
+            }
+
             return view('Templates/Header')
                 . view('Client/vue_CompteRendueReservation', $data)
                 . view('Templates/Footer');
         }
     }
+
 }
 ?>
