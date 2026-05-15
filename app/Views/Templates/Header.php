@@ -23,19 +23,21 @@
       <li class="nav-item">
         <a class="nav-link" href="<?php echo site_url('visualiserhorairestraversees') ?>">Visualiser les horaires de traversees</a>
       </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#">link</a>
-      </li>
     </ul>
     <ul class="navbar-nav ms-auto">
         <?php
         $session = session();
         if(!is_null($session->get('NOM'))) : 
         ?>
-      <?php echo '<span class="navbar-text">Utilisateur connecté : ' . $session->get('PRENOM') . ' ' . $session->get('NOM') . '</span>'; ?>
-        <li class="nav-item">
-          <a class="nav-link" href="<?= site_url('sedeconnecter') ?>">Se déconnecter</a>
-        </li>
+        <div class="dropdown">
+          <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+            <?php echo '<span class="navbar-text">Utilisateur connecté : ' . $session->get('PRENOM') . ' ' . $session->get('NOM') . '</span>'; ?>
+          </button>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="<?= site_url('sedeconnecter') ?>">Se déconnecter</a></li>
+            <li><a class="dropdown-item" href="<?= site_url('modifiercompte') ?>">Modifier les informations du compte</a></li>
+          </ul>
+        </div>
     <?php else : ?>
         <li class="nav-item">
           <a class="nav-link" href="<?php echo site_url('creeruncompte') ?>">Créer un compte</a>

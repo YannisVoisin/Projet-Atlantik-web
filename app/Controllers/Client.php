@@ -118,5 +118,57 @@ class Client extends BaseController
         }
     }
 
+    public function modifierCompte()
+    { 
+        helper(['form']);
+        $session = session();
+        $data['TitreDeLaPage'] = 'Modifier les informations du compte';
+        $modelClient = new ModeleClient(); // instanciation modèle
+ 
+        if (!$this->request->is('post')) {
+            $data['clientRetourne'] = $modelClient->where(['noclient'=>$session->get('NUMERO')])->first();
+            return view('Templates/Header', $data) // Renvoi formulaire de connexion
+            . view('Client/vue_ModifierCompteClient')
+            . view('Templates/Footer');
+        }
+ 
+        $reglesValidation = [ // Régles de validation
+            'txtnom' => 'required|alpha_numeric|max_length[60]',
+            'txtprenom' => 'required|alpha_numeric|max_length[60]',
+            'txtadresse' => 'required|string|max_length[128]',
+            'txtcodepostale' => 'required|integer',
+            'txtville' => 'required|string|max_length[80]',
+            'txttelephonefixe' => 'permit_empty|integer|max_length[16]',
+            'txttelephoneportable' => 'permit_empty|integer|max_length[16]',
+            'txtmel' => 'required|valid_email|max_length[80]',
+            'txtmotdepasse' => 'required|string|max_length[80]',
+            
+        ];
+        if (!$this->validate($reglesValidation)) {
+            /* formulaire non validé */
+            $data['TitreDeLaPage'] = "Saisie incorrecte";
+            return view('Templates/Header', $data)
+            . view('Client/vue_ModifierCompteClient') // Renvoi formulaire de connexion
+            . view('Templates/Footer');
+        }
+
+        $donneesAInserer = array(
+            'nom' => $this->request->getPost('txtnom'),
+            'prenom' => $this->request->getPost('txtprenom'),
+            'adresse' => $this->request->getPost('txtadresse'),
+            'codepostal' => $this->request->getPost('txtcodepostale'),
+            'ville' => $this->request->getPost('txtville'),
+            'telephonefixe' => $this->request->getPost('txttelephonefixe'),
+            'telephonemobile' => $this->request->getPost('txttelephonemobile'),
+            'mel' => $this->request->getPost('txtmel'),
+            'motdepasse' => $this->request->getPost('txtmotdepasse'),
+        );
+        
+ 
+        $donnees['clientAjoute'] = $modelClient->update($session->get('NUMERO'), $donneesAInserer);
+        return view('Templates/Header')
+            .view('Client/vue_RapportModifierCompteClient', $donnees)
+            .view('Templates/Footer');
+    }
 }
 ?>

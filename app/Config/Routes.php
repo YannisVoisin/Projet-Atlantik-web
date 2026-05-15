@@ -16,3 +16,4 @@ $routes->get('visualiserhorairestraversees', 'Visiteur::afficherHorairesTraverse
 $routes->match(['get', 'post'], 'visualiserhorairestraversees/(:any)', 'Visiteur::afficherHorairesTraversees/$1');
 $routes->get('reservertraversee/(:any)', 'Client::reserverTraversee/$1');
 $routes->match(['get', 'post'], 'reservertraversee/(:any)', 'Client::reserverTraversee/$1');
+$routes->match(['get', 'post'], 'modifiercompte', 'Client::modifierCompte/$1');
