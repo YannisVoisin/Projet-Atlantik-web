@@ -17,3 +17,4 @@ $routes->match(['get', 'post'], 'visualiserhorairestraversees/(:any)', 'Visiteur
 $routes->get('reservertraversee/(:any)', 'Client::reserverTraversee/$1');
 $routes->match(['get', 'post'], 'reservertraversee/(:any)', 'Client::reserverTraversee/$1');
 $routes->match(['get', 'post'], 'modifiercompte', 'Client::modifierCompte/$1');
+$routes->get('historiquereservation/(:alphanum)', 'Client::historiqueReservation/$1');

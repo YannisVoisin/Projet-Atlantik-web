@@ -36,6 +36,7 @@
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="<?= site_url('sedeconnecter') ?>">Se déconnecter</a></li>
             <li><a class="dropdown-item" href="<?= site_url('modifiercompte') ?>">Modifier les informations du compte</a></li>
+            <li><a class="dropdown-item" href="<?= site_url('historiquereservation/1') ?>">Historique de réservations</a></li>
           </ul>
         </div>
     <?php else : ?>

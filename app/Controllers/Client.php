@@ -170,5 +170,41 @@ class Client extends BaseController
             .view('Client/vue_RapportModifierCompteClient', $donnees)
             .view('Templates/Footer');
     }
+
+    public function historiqueReservation($nopagination)
+    {
+        $session = session();
+        $modeleReservation = new ModeleReservation();
+        $listereservation = $modeleReservation->getReservations($session->get('NUMERO'));
+        $i = 0;
+        if($listereservation[0] != null)
+        {
+            $data['nombrepagination'] = 1;
+            foreach($listereservation as $uneLigne)
+            {
+                $i+= 1;
+                if($i % 4 == 0)
+                {
+                    $data['nombrepagination'] += 1;
+                }
+            }
+        }
+
+        $i = 0;
+        $j = 0;
+        $data['listeretourne'] = [];
+        foreach($listereservation as $uneLigne)
+        {
+            $i+=1;
+            if($i<= 4 * $nopagination && $i> 4 * ($nopagination - 1))
+            {
+                $j+=1;
+                $data['listeretourne'][$j] = $uneLigne;
+            }
+        }
+        return view('Templates/Header')
+            .view('Client/vue_AfficherHistoriqueReservations', $data)
+            .view('Templates/Footer');
+    }
 }
 ?>
