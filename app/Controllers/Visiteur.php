@@ -118,12 +118,6 @@ class Visiteur extends BaseController
         }
     }
 
-    public function seDeconnecter()
-    {
-        session()->destroy();
-        return redirect()->to('seconnecter');
-    }
-
     public function liaisonParSecteur()
     {
         $donnees['TitreDeLaPage'] = 'Les Liaisons par secteurs';

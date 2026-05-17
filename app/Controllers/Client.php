@@ -206,5 +206,11 @@ class Client extends BaseController
             .view('Client/vue_AfficherHistoriqueReservations', $data)
             .view('Templates/Footer');
     }
+
+    public function seDeconnecter()
+    {
+        session()->destroy();
+        return redirect()->to('seconnecter');
+    }
 }
 ?>
